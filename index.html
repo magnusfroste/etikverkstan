@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Etikverkstan – träna etiska modeller</title>
+  <meta name="description" content="Känn igen konsekvensetik, pliktetik, dygdetik och relationsetik, bygg egna argument och se hur samma dilemma blir olika i olika modeller.">
+  <meta name="skolappar:version" content="1.0.0">
+  <meta name="skolappar:updated" content="2026-12-04">
+  <meta name="theme-color" content="#34405e">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="app.css">
+  <!-- Skolappar's snippet: anonymous counts of how the app is used, for its maker. Remove the line to opt out. -->
+  <script src="https://www.skolappar.org/kotten.js" defer></script>
+</head>
+<body>
+  <main id="app" class="app">
+    <!-- Top left is Kotten's (Skolappar's home button): the bar starts to the right of it (style.css, .bar) -->
+    <header class="bar">
+      <button class="back" id="back" type="button" hidden aria-label="Tillbaka till stationerna">‹ Stationer</button>
+      <span class="score" id="score" aria-live="polite">⭐ 0</span>
+      <button class="icon" id="sound" type="button" aria-label="Ljud på" aria-pressed="true">🔊</button>
+    </header>
+
+    <!-- Start: the stations -->
+    <section class="screen" id="home">
+      <h1>Etikverkstan</h1>
+      <p class="lead">Fyra sätt att tänka om rätt och fel – prova dem på dilemman ur verkligheten. Appen säger aldrig vad som är rätt. Den tränar hur du resonerar.</p>
+      <div class="stations">
+        <button class="station" data-go="spot" type="button"><span class="glyph" aria-hidden="true">?</span><b>Vilken modell?</b><small>dra argumentet till rätt modell</small><i id="star-spot"></i></button>
+        <button class="station" data-go="build" type="button"><span class="glyph" aria-hidden="true">✎</span><b>Bygg ett argument</b><small>välj sida – och ett skäl som passar modellen</small><i id="star-build"></i></button>
+        <button class="station" data-go="scale" type="button"><span class="glyph" aria-hidden="true">⚖</span><b>Konsekvensvågen</b><small>väg följderna mot varandra</small><i id="star-scale"></i></button>
+        <button class="station" data-go="lens" type="button"><span class="glyph" aria-hidden="true">◐</span><b>Fyra glasögon</b><small>samma dilemma i fyra modeller</small><i id="star-lens"></i></button>
+        <button class="station" data-go="quiz" type="button"><span class="glyph" aria-hidden="true">✓</span><b>Slutquiz</b><small>åtta blandade frågor</small><i id="star-quiz"></i></button>
+      </div>
+      <div class="row">
+        <button class="secondary" data-go="models" type="button">Modellerna i korthet</button>
+        <button class="ghost" data-go="teacher" type="button">För läraren</button>
+      </div>
+      <p class="fine">Gratis, utan konto och utan reklam. Ingenting om dig lämnar enheten.</p>
+    </section>
+
+    <!-- The four models, short -->
+    <section class="screen" id="models" hidden>
+      <h2>Modellerna i korthet</h2>
+      <div class="cards" id="models-list"></div>
+      <p class="note">Ingen modell är facit. Två personer som använder samma modell kan komma fram till olika svar – och ofta behöver man flera modeller för att se hela frågan.</p>
+    </section>
+
+    <!-- For the teacher -->
+    <section class="screen" id="teacher" hidden>
+      <h2>För läraren</h2>
+      <div class="card">
+        <h3>Det här tränar appen (Lgr22, religionskunskap 7–9)</h3>
+        <ul class="plain">
+          <li><b>RE.7-9.3.1</b> Grundprinciper inom några etiska modeller, till exempel konsekvensetik och pliktetik.</li>
+          <li><b>RE.7-9.3.2</b> Analys av och reflektion över etiska frågor utifrån elevernas egna argument samt utifrån tolkningar inom religioner och andra livsåskådningar och utifrån etiska modeller. Sådana frågor kan till exempel handla om frihet, rättvisa och solidaritet.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Så kan du använda den i en lektion</h3>
+        <ol class="plain">
+          <li>Börja med "Vilken modell?" (10 min) så att alla får begreppen: följder, plikt, dygd och relation.</li>
+          <li>Låt eleverna göra "Fyra glasögon" i par och jämföra: varför hamnade modellerna olika?</li>
+          <li>Avsluta med att eleverna skriver ett eget argument i två modeller om ett dilemma från "Bygg ett argument".</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Om appen</h3>
+        <p>Appen tar aldrig ställning i dilemmana. Poäng ges för att känna igen en modell, för att ett skäl passar en modell och för att räkna rätt på konsekvensvågen – aldrig för vilken sida eleven väljer. Relationsetik kallas ibland omsorgsetik. Inget sparas utanför enheten.</p>
+      </div>
+    </section>
+
+    <!-- Station 1: drag the argument to the model -->
+    <section class="screen" id="spot" hidden>
+      <h2>Vilken modell? <span class="count" id="spot-count"></span></h2>
+      <p class="task">Dra argumentet till den modell det bygger på – eller tryck på modellen.</p>
+      <div class="dragzone" id="spot-zone">
+        <div class="argcard" id="spot-card" role="button" tabindex="0" aria-label="Argumentet. Dra det till en modell."></div>
+      </div>
+      <div class="bins" id="spot-bins"></div>
+      <p class="feedback" id="spot-fb" aria-live="assertive"></p>
+      <button class="primary" id="spot-next" type="button" hidden>Nästa</button>
+      <div id="spot-result"></div>
+    </section>
+
+    <!-- Station 2: build an argument -->
+    <section class="screen" id="build" hidden>
+      <h2>Bygg ett argument <span class="count" id="build-count"></span></h2>
+      <div class="dilemma" id="build-dilemma"></div>
+      <p class="task" id="build-task"></p>
+      <div class="sentence" id="build-sentence" aria-live="polite"></div>
+      <div class="choices" id="build-choices"></div>
+      <p class="feedback" id="build-fb" aria-live="assertive"></p>
+      <button class="primary" id="build-next" type="button" hidden>Nästa</button>
+      <div id="build-result"></div>
+    </section>
+
+    <!-- Station 3: the consequence scale -->
+    <section class="screen" id="scale" hidden>
+      <h2>Konsekvensvågen <span class="count" id="scale-count"></span></h2>
+      <div class="dilemma" id="scale-dilemma"></div>
+      <p class="task" id="scale-task"></p>
+      <div class="dragzone small" id="scale-zone">
+        <div class="argcard conseq" id="scale-card" role="button" tabindex="0" aria-label="En följd. Dra den till det val den hör till."></div>
+      </div>
+      <div class="balance">
+        <svg viewBox="0 0 320 132" class="beam" aria-hidden="true">
+          <polygon points="160,52 140,112 180,112" fill="#8a7f6a"/>
+          <rect x="120" y="110" width="80" height="8" rx="4" fill="#8a7f6a"/>
+          <g id="scale-beam" class="beamg">
+            <rect x="20" y="44" width="280" height="10" rx="5" fill="#34405e"/>
+            <circle cx="160" cy="49" r="9" fill="#c8602c"/>
+            <line x1="40" y1="54" x2="40" y2="84" stroke="#34405e" stroke-width="3"/>
+            <line x1="280" y1="54" x2="280" y2="84" stroke="#34405e" stroke-width="3"/>
+            <path d="M10 84 h60 a30 14 0 0 1 -60 0z" fill="#34405e"/>
+            <path d="M250 84 h60 a30 14 0 0 1 -60 0z" fill="#34405e"/>
+            <text id="scale-lock" x="160" y="30" text-anchor="middle" font-size="20" fill="#34405e" font-weight="700">?</text>
+          </g>
+        </svg>
+        <div class="pans">
+          <button class="pan" id="scale-pan-0" type="button"><b></b><span class="chips"></span><em class="sum"></em></button>
+          <button class="pan" id="scale-pan-1" type="button"><b></b><span class="chips"></span><em class="sum"></em></button>
+        </div>
+      </div>
+      <div class="row" id="scale-ask" hidden></div>
+      <p class="feedback" id="scale-fb" aria-live="assertive"></p>
+      <button class="primary" id="scale-next" type="button" hidden>Nästa</button>
+      <div id="scale-result"></div>
+    </section>
+
+    <!-- Station 4: four lenses -->
+    <section class="screen" id="lens" hidden>
+      <h2>Fyra glasögon <span class="count" id="lens-count"></span></h2>
+      <div class="dilemma" id="lens-dilemma"></div>
+      <div class="tabs" id="lens-tabs"></div>
+      <div class="card lenscard" id="lens-panel"></div>
+      <div class="choices two" id="lens-choices"></div>
+      <p class="feedback" id="lens-fb" aria-live="assertive"></p>
+      <button class="primary" id="lens-next" type="button" hidden>Nästa</button>
+      <div id="lens-result"></div>
+    </section>
+
+    <!-- The quiz -->
+    <section class="screen" id="quiz" hidden>
+      <h2>Slutquiz <span class="count" id="q-count"></span></h2>
+      <p class="question" id="q-text"></p>
+      <div class="choices" id="q-choices"></div>
+      <p class="feedback" id="q-fb" aria-live="assertive"></p>
+      <button class="primary" id="q-next" type="button" hidden>Nästa fråga</button>
+      <div id="q-result"></div>
+    </section>
+  </main>
+  <script src="core.js"></script>
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
